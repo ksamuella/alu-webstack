@@ -1,0 +1,29 @@
+global
+log /dev/log local0
+maxconn 2048
+user haproxy
+group haproxy
+daemon
+tune.ssl.default-dh-param 2048
+
+defaults
+log global
+mode http
+option httplog
+option dontlognull
+timeout connect 5000
+timeout client 50000
+timeout server 50000
+
+frontend http-in
+bind *:80
+redirect scheme https code 301 if !{ ssl_fc }
+
+frontend https-in
+bind *:443 ssl crt /etc/haproxy/certs/www.yourdomain.tech.pem
+default_backend web_servers
+
+backend web_servers
+balance roundrobin
+server web-01 1.1.1.1:80 check
+server web-02 2.2.2.2:80 check

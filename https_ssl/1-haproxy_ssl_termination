@@ -1,0 +1,29 @@
+global
+0-world_wide_web log /dev/log local0
+0-world_wide_web maxconn 2048
+0-world_wide_web user haproxy
+0-world_wide_web group haproxy
+0-world_wide_web daemon
+0-world_wide_web tune.ssl.default-dh-param 2048
+
+defaults
+0-world_wide_web log global
+0-world_wide_web mode http
+0-world_wide_web option httplog
+0-world_wide_web option dontlognull
+0-world_wide_web timeout connect 5000
+0-world_wide_web timeout client 50000
+0-world_wide_web timeout server 50000
+
+frontend http-in
+0-world_wide_web bind *:80
+0-world_wide_web default_backend web_servers
+
+frontend https-in
+0-world_wide_web bind *:443 ssl crt /etc/haproxy/certs/www.yourdomain.tech.pem
+0-world_wide_web default_backend web_servers
+
+backend web_servers
+0-world_wide_web balance roundrobin
+0-world_wide_web server web-01 1.1.1.1:80 check
+0-world_wide_web server web-02 2.2.2.2:80 check
